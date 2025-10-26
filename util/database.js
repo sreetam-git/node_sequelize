@@ -1,19 +1,42 @@
-// const mysql = require('mysql2');
+const { MongoClient, ServerApiVersion } = require("mongodb");
+const url = 'mongodb+srv://nsreetam_db_user:z94p3hAtTcV8k0l4@cluster0.gtinb2c.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0';
 
-// const pool = mysql.createPool({
-//     host: 'localhost',
-//     user: 'root',
-//     database: 'node-complete',
-//     password: 'mysqlroot8.0'
-// });
+const client = new MongoClient(url, {
+  serverApi: {
+    version: ServerApiVersion.v1,
+    strict: true,
+    deprecationErrors: true,
+  },
+}); 
 
-// module.exports = pool.promise();
+let db;
+let _client;
+async function connectDB() {
+  if (db) return db; // reuse existing connection
 
-const Sequelize = require('sequelize');
+  try {
+    await client.connect();
+    db = client.db("shop"); // 👈 replace with your DB name
+    console.log("✅ Connected to MongoDB Atlas");
+    _client = client;
+    return db;
+  } catch (err) {
+    console.error("❌ MongoDB connection failed", err);
+    throw err;
+  }
+}
 
-const sequelize = new Sequelize('node-complete','root','mysqlroot8.0', {
-    dialect: 'mysql',
-    host: 'localhost'
-});
+function getDB() {
+  if (!db) throw new Error("Database not connected yet");
+  return db;
+}
 
-module.exports = sequelize;
+const getClient = () => {
+  if (_client) {
+    return _client;
+  }
+  throw 'No MongoDB client found!';
+};
+
+module.exports = { connectDB, getDB, getClient };
+

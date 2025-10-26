@@ -1,9 +1,10 @@
-const { render } = require('pug');
-const Product = require('../models/product');
-const Cart = require('../models/cart');
+// const Product = require('../models/product');
+// const Cart = require('../models/cart');
+const Product = require("../models/product");
+const { getDB } = require("../util/database");
 
 exports.getProducts = (req, res, next) => {
-  Product.findAll({where: {userId: req.user.id}}).then(products => {
+  Product.fetchAll().then(products => {
         res.render('admin/product-list', {
           prods: products,
           docTitle: 'Admin Products',
@@ -24,16 +25,11 @@ exports.getAddProduct = (req, res, next) => {
 
 exports.postAddProduct = (req, res, next) => {
     console.log('Product added:', req.body);
-    // const product = new Product(req.body.name, req.body.price, req.body.description, req.body.imageUrl);
-    Product.create({
-      title: req.body.name,
-      description: req.body.description,
-      price: req.body.price,
-      imageUrl: req.body.imageUrl,
-      userId: req.user.id
-    }).then((result) => {
+    console.log('user object: ', req.user);
+    const product = new Product(req.body.name, req.body.price, req.body.description, req.body.imageUrl, null, req.user._id)
+    product.save().then((result) => {
       console.log(result);
-      res.redirect('/');
+      res.redirect('/admin/products');
     }).catch(err => {
       console.log(err);
     });
@@ -42,7 +38,7 @@ exports.postAddProduct = (req, res, next) => {
 
 exports.getEditProduct = (req, res, next) => {
   const productId = req.params.productId;
-  Product.findByPk(productId).then(product => {
+  Product.findById(productId).then(product => {
     if (!product) {
         return res.status(404).render('404', { docTitle: 'Product Not Found', path: '/404' });
     }
@@ -55,11 +51,12 @@ exports.postUpdateProduct = (req, res, next) => {
     console.log('Product updated:', req.body);
     // const product = new Product(req.body.name, req.body.price, req.body.description, req.body.imageUrl);
     const id = req.body.id;
-    Product.findByPk(id).then(product => {
-      product.title = req.body.name;
-      product.price = req.body.price;
-      product.description = req.body.description;
-      product.imageUrl = req.body.imageUrl;
+    Product.findById(id).then(result => {
+      // product.title = req.body.name;
+      // product.price = req.body.price;
+      // product.description = req.body.description;
+      // product.imageUrl = req.body.imageUrl;
+      const product = new Product(req.body.name, req.body.price, req.body.description, req.body.imageUrl, id)
       return product.save();
     })
     .then(res => console.log('record updated.'))
@@ -70,10 +67,10 @@ exports.postUpdateProduct = (req, res, next) => {
 exports.postDeleteProduct = (req, res, next) => {
   console.log('product delete ', req.params);
   const id = req.params.productId;
-  Product.findByPk(id).then(product => {
-    return product.destroy();
+  Product.findById(id).then(product => {
+    return Product.deleteById(id);
   })
-  .then(result => {
+  .then(() => {
     res.redirect('/admin/products');
   })
   .catch(err => console.log(err));

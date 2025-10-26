@@ -3,6 +3,7 @@ const path = require('path');
 const router = express.Router();
 // const adminData = require('./admin');
 const shopController = require('../controllers/shop');
+const checkoutController = require('../controllers/checkout');
 
 router.get('/', shopController.getIndex);
 
@@ -14,7 +15,7 @@ router.get('/cart', shopController.getCart);
 
 router.post('/cart/add', shopController.postAddToCart);
 
-router.post('/cart-order', shopController.postOrder);
+router.post('/cart-order', checkoutController.postCheckout);
 
 router.get('/orders', shopController.getOrders);
 
